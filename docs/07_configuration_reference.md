@@ -1,5 +1,26 @@
 # Creating the chatbot API `.env` files
 
+## Harness and chatbot TOML settings
+
+The gateway worker reads `[harness]` and `[[retrieval.documents]]` from [gateway.example.toml](../packages/chatbot_orchestrator/gateway.example.toml) for offline fixture retrieval.
+
+[gateway.gemini.toml](../packages/chatbot_orchestrator/gateway.gemini.toml) selects Gemini 3 Flash for plain text questions. Put the API key on one line in `~/.config/rag-chatbot/gemini-api-key` with file mode `0600`. The desktop's `--gemini` launcher supplies the key file to the gateway. Keep the key outside TOML and the repository.
+
+The existing chatbot API can read an optional `[chatbot]` table from the file pointed to by `CHATBOT_CONFIG_FILE`. Existing `CHATBOT_*` environment variables override the file. The API still gets its database settings and credentials from its existing service configuration.
+
+```toml
+[chatbot]
+graph_name = "BasicRagGraph"
+model_name = "my-tool-capable-model"
+provider_name = "openai"
+model_temperature = 0.0
+saver_backend = "memory"
+storer_backend = "memory"
+university = "Example University"
+```
+
+## Existing service environment files
+
 The Docker Compose setup uses multiple service-specific environment files. Each service should have its own `.env` file, created from that service’s corresponding `*.env.dist` template. We can document the files one by one; this section covers the chatbot API. Its environment file must be named `.env`, not `api.env`.
 
 From the envs/ directory, copy each template that you need with the following command:

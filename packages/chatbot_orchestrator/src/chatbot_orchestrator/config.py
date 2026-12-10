@@ -1,4 +1,8 @@
+import os
+import tomllib
+from pathlib import Path
 from typing import Optional
+
 from pydantic import Field, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -34,11 +38,39 @@ class ChatbotSettings(BaseSettings):
     # University name
     UNIVERSITY: str
 
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls,
+        init_settings,
+        env_settings,
+        dotenv_settings,
+        file_secret_settings,
+    ):
+        """Keep existing CHATBOT_* variables ahead of optional TOML settings."""
+        return (
+            init_settings,
+            env_settings,
+            dotenv_settings,
+            file_secret_settings,
+            cls._toml_settings,
+        )
+
+    @staticmethod
+    def _toml_settings():
+        if path := os.environ.get("CHATBOT_CONFIG_FILE"):
+            with Path(path).open("rb") as config:
+                settings = tomllib.load(config).get("chatbot", {})
+            if not isinstance(settings, dict):
+                raise ValueError("Chatbot TOML settings must be a [chatbot] table")
+            return {key.upper(): value for key, value in settings.items()}
+        return {}
+
     @computed_field
     @property
     def llm_config(self) -> LLMConfig:
         """
-        Build LLMConfig from environment settings.
+        Build LLMConfig from the chatbot settings.
         This is the source of truth for LLM instantiation.
         """
         return LLMConfig(

@@ -1,24 +1,18 @@
-from langchain_core.vectorstores import VectorStore
+from collections.abc import Awaitable, Callable
 
-# async def retrive_docs(query: str, retriver: VectorStore) -> list[Document]:
-#     """Inject context from the given user query."""
-    
-#     vector_store = retriver
-#     retrieved_docs = vector_store.similarity_search(query, k=3)
+from langchain_core.documents import Document
 
-#     docs_content = "\n\n".join(doc.page_content for doc in retrieved_docs)
-    
-#     return docs_content
+# Retrieve documents from an injected backend, preserving their source metadata.
+DocumentRetriever = Callable[[str], Awaitable[list[Document]]]
 
 
-# IMPORTANT: It has to be sync because if not it will return a coroutine, not a callable.
-def build_retrieval_node(retriever: VectorStore):
+def build_retrieval_node(retriever: DocumentRetriever | None):
+    """Build an async graph node using the retrieval interface."""
+    if retriever is None:
+        raise ValueError("This chatbot graph requires a document retriever")
 
     async def retrieve(state):
         question = state["messages"][-1].content
-        docs = retriever.similarity_search(question)
-        return {
-            "documents": docs
-        }
+        return {"documents": await retriever(question)}
 
     return retrieve

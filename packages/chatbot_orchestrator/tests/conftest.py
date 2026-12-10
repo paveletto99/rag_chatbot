@@ -17,8 +17,8 @@ class FakeVectorStore:
     def __init__(self, docs: list[Document]):
         self.docs = docs
 
-    def similarity_search(self, query: str, k: int = 4) -> list[Document]:
-        return self.docs[:k]
+    async def __call__(self, query: str) -> list[Document]:
+        return self.docs[:4]
 
 
 @pytest.fixture

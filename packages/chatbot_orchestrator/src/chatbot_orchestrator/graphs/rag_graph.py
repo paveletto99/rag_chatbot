@@ -1,13 +1,12 @@
 from __future__ import annotations
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.retrievers import BaseRetriever
+from chatbot_orchestrator.nodes.retrieval import DocumentRetriever, build_retrieval_node
 from langgraph.graph import StateGraph, START, END
 
 from chatbot_orchestrator.graphs.base import GraphBuilder
 from chatbot_orchestrator.schemas.schemas import RagState
 from chatbot_orchestrator.nodes.generation import build_single_rag_node
-from chatbot_orchestrator.nodes.retrieval import build_retrieval_node
 
 from chatbot_orchestrator.prompts.rag import get_rag_prompt
 
@@ -30,7 +29,7 @@ class RAGGraphBuilder(GraphBuilder):
 
     def __init__(
         self,
-        retriever: BaseRetriever | None = None,
+        retriever: DocumentRetriever | None = None,
         llm: BaseChatModel | None = None,
     ):
         super().__init__(retriever, llm)
@@ -41,14 +40,8 @@ class RAGGraphBuilder(GraphBuilder):
         return "BasicRagGraph"
 
     def build(self) -> StateGraph:
-        # ── Resolve retriever (lazy so core isn't imported at class level) ──
-        retriever = self._retriever
-        if retriever is None:
-            from core.vectordb import get_vector_store
-            retriever = get_vector_store()
-
         # ── Create node functions via factories ─────────
-        retrieve = build_retrieval_node(retriever=retriever)
+        retrieve = build_retrieval_node(retriever=self._retriever)
         generate = build_single_rag_node(
             llm=self._llm,
             prompt=get_rag_prompt(),

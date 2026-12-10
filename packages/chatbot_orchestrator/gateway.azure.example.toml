@@ -1,0 +1,5 @@
+[harness]
+provider = "azure"
+model = "auto"
+base_url = "https://your-resource.openai.azure.com/openai/v1/"
+system_prompt = "Participate in the fictional team discussion. Follow the instructions for your turn and reply briefly in plain text."

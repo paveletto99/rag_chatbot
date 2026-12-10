@@ -1,17 +1,15 @@
 from __future__ import annotations
 from typing import Literal
 
-from chatbot_orchestrator.nodes.retrieval import build_retrieval_node
 from langchain.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 from langchain_core.language_models import BaseChatModel
-from langchain_core.retrievers import BaseRetriever
+from chatbot_orchestrator.nodes.retrieval import DocumentRetriever, build_retrieval_node
 from langgraph.graph import StateGraph, START, END
 
 from chatbot_orchestrator.graphs.base import GraphBuilder
 from chatbot_orchestrator.schemas.schemas import RoutingState
 from chatbot_orchestrator.nodes.generation import build_single_rag_node
-from chatbot_orchestrator.tools.retrival import search_vectordb
 from chatbot_orchestrator.prompts.hits import *
 
 
@@ -28,7 +26,7 @@ class HitsGraphBuilder(GraphBuilder):
     """
     def __init__(
         self,
-        retriever: BaseRetriever | None = None,
+        retriever: DocumentRetriever | None = None,
         llm: BaseChatModel | None = None,
     ):
         super().__init__(retriever, llm)

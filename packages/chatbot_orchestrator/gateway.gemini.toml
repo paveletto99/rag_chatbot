@@ -1,0 +1,3 @@
+[harness]
+model = "gemini-3-flash-preview"
+system_prompt = "Answer simple questions briefly in plain text. If a question requires current information, say you do not have live data."

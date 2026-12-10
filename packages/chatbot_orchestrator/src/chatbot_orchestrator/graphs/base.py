@@ -7,7 +7,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 
 from langchain.chat_models import BaseChatModel
-from langchain_core.retrievers import BaseRetriever
+from chatbot_orchestrator.nodes.retrieval import DocumentRetriever
 from langgraph.graph import StateGraph
 
 
@@ -20,7 +20,7 @@ class GraphBuilder(ABC):
     """
     def __init__(
         self,
-        retriever: BaseRetriever | None = None,
+        retriever: DocumentRetriever | None = None,
         llm: BaseChatModel | None = None,
     ):
         self._retriever = retriever

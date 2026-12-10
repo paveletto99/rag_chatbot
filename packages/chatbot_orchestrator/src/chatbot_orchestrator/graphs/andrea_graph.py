@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.retrievers import BaseRetriever
+from chatbot_orchestrator.nodes.retrieval import DocumentRetriever
 from langgraph.graph import StateGraph, START, END
 
 from chatbot_orchestrator.graphs.base import GraphBuilder
@@ -20,7 +20,7 @@ class AndreaGraphBuilder(GraphBuilder):
 
     def __init__(
         self,
-        retriever: BaseRetriever | None = None,
+        retriever: DocumentRetriever | None = None,
         llm: BaseChatModel | None = None,
     ):
         super().__init__(retriever, llm)

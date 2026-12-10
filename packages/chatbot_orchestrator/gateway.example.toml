@@ -1,0 +1,7 @@
+[harness]
+model = "offline"
+system_prompt = "Answer using the retrieval tool."
+
+[[retrieval.documents]]
+source = "gateway-smoke-fixture"
+text = "The checkout desk opens at 9 AM."

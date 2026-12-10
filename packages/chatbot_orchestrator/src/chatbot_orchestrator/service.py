@@ -1,5 +1,6 @@
 from langgraph.graph import StateGraph
 from chatbot_orchestrator.graphs.base import GraphBuilder
+from chatbot_orchestrator.nodes.retrieval import DocumentRetriever
 
 
 class ChatService:
@@ -8,7 +9,7 @@ class ChatService:
         graph_builder: GraphBuilder,
         llm,
         university: str = "",
-        retriever=None,
+        retriever: DocumentRetriever | None = None,
         checkpointer=None,
         store=None,
     ):
@@ -57,4 +58,3 @@ class ChatService:
             return output
         if isinstance(output, list):
             return str(output[-1]["text"])
-    

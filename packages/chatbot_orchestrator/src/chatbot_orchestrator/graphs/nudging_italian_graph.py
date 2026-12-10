@@ -1,11 +1,10 @@
 from __future__ import annotations
 from typing import Literal
 
-from chatbot_orchestrator.nodes.retrieval import build_retrieval_node
 from langchain.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 from langchain_core.language_models import BaseChatModel
-from langchain_core.retrievers import BaseRetriever
+from chatbot_orchestrator.nodes.retrieval import DocumentRetriever, build_retrieval_node
 from langgraph.graph import StateGraph, START, END
 
 from chatbot_orchestrator.graphs.base import GraphBuilder
@@ -27,7 +26,7 @@ class NudgingItalianGraphBuilder(GraphBuilder):
     """
     def __init__(
         self,
-        retriever: BaseRetriever | None = None,
+        retriever: DocumentRetriever | None = None,
         llm: BaseChatModel | None = None,
     ):
         super().__init__(retriever, llm)
@@ -37,12 +36,7 @@ class NudgingItalianGraphBuilder(GraphBuilder):
         return "NudgingItalian"
     
     def build(self) -> StateGraph:
-        retriever = self._retriever
-        if retriever is None:
-            from core.vectordb import get_vector_store
-            retriever = get_vector_store()
-
-        retrieve = build_retrieval_node(retriever=retriever)
+        retrieve = build_retrieval_node(retriever=self._retriever)
 
         administrative = build_single_rag_node(
             llm=self._llm,

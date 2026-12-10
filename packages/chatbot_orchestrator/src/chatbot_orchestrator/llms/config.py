@@ -29,7 +29,7 @@ class LLMConfig:
             self.reasoning = {"effort": "low"}
     
     def to_factory_kwargs(self) -> Dict[str, Any]:
-        """Convert dataclass to kwargs for LLMFactory.create()"""
+        """Return the serialized chat model settings."""
         return asdict(self)
     
     def __repr__(self) -> str:

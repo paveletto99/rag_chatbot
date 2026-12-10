@@ -1,37 +1,47 @@
-# tests/test_api.py
 import pytest
-
-from api import app, get_service
+from api import app, wiring
 from fastapi.testclient import TestClient
+from langchain_core.documents import Document
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
 
 
-class FakeChatService:
-    async def ainvoke(self, message: str, thread_id: str):
-        return f"Echo: {message}"
+class ChatEndpointVectorStore:
+    """Record the questions the API passes to its injected vector store."""
+
+    def __init__(self):
+        self.queries: list[str] = []
+
+    async def asimilarity_search(self, query: str) -> list[Document]:
+        self.queries.append(query)
+        return [Document(page_content="The library opens at 9 AM.")]
 
 
-@pytest.fixture(scope="module")     # Uses the same client for all the tests (20s to 10s imporovement)
-def client():
-    fake_service = FakeChatService()
-    app.dependency_overrides[get_service] = lambda: fake_service
+@pytest.fixture(scope="module")
+def vector_store():
+    return ChatEndpointVectorStore()
 
-    with TestClient(app) as client:
-        yield client
 
-    app.dependency_overrides.clear()
+@pytest.fixture(scope="module")
+def client(vector_store):
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(wiring, "get_vector_store", lambda settings: vector_store)
+        patch.setattr(wiring.LLMFactory, "create", lambda *args: FakeListChatModel(responses=["The library opens at 9 AM."]))
+        with TestClient(app) as test_client:
+            yield test_client
 
 
 class TestChatEndpoint:
     """Test the /chat endpoint."""
     
-    def test_chat_success(self, client):
+    def test_chat_success(self, client, vector_store):
         """Test successful chat request."""
         response = client.post(
             "/chat",
             json={"message": "Hello", "thread_id": "test-123"}
         )
         assert response.status_code == 200
-        assert "response" in response.json()
+        assert response.json()["response"] == "The library opens at 9 AM."
+        assert vector_store.queries == ["Hello"]
     
     def test_chat_missing_message(self, client):
         """Test chat with missing required field."""
