@@ -27,7 +27,6 @@ By default, the application will be hosted locally at `http://localhost:8501`.
 This UI package is designed to be a lightweight presentation layer. It integrates with the core tutoring logic in one of two ways depending on your architecture:
 
 1. **API-Driven (Recommended):** The UI uses `requests` or `httpx` in `utils/api_client.py` to send student messages to your FastAPI/Flask backend.
-2. **Direct Import:** If this is a monolithic application, the UI imports the chatbot engine directly from the core project (e.g., `from core.tutor_engine import generate_response`).
 
 *See `utils/api_client.py` to configure how the UI sends prompts and receives the AI tutor's responses.*
 

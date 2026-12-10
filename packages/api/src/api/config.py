@@ -1,10 +1,6 @@
-from dataclasses import Field
-from typing import Optional
-
-from pydantic import computed_field
-from pydantic_settings import BaseSettings, SettingsConfigDict
-from core import CoreSettings
 from chatbot_orchestrator import ChatbotSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class ApiSettings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -40,11 +36,10 @@ class ApiSettings(BaseSettings):
                 return f"postgresql+asyncpg://{self.DATABASE_USERNAME}:{self.DATABASE_PASSWORD}@{self.DATABASE_DOMAIN}:{self.DATABASE_PORT}/{self.DATABASE_DBNAME}"
             case _:
                 raise ValueError(f"Unsupported database type: {self.DATABASE_BACKEND}")
-            
+
     def phoenix_collector_endpoint(self) -> str:
         return f"grpc://{self.PHOENIX_COLLECTOR_DOMAIN}:{self.PHOENIX_COLLECTOR_PORT}"
 
 
 api_settings = ApiSettings()
 chatbot_settings = ChatbotSettings()
-core_settings = CoreSettings()

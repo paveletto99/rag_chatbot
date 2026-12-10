@@ -23,13 +23,12 @@ consistent dependency management and versioning across the project.
 
 ## Features
 
-- Retrieval-Augmented Generation chatbot
+- LangChain and LangGraph chat orchestration
 - Shared Python packages
 - Workspace-wide dependency management with `uv`
 - Containerized development environment
 - Support for local and remote language-model providers
-- Document ingestion and processing
-- Semantic search and retrieval
+- Gateway agent with per-conversation memory
 
 ## ⚡ Prerequisites
 

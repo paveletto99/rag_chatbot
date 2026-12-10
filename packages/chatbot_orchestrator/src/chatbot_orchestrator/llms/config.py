@@ -1,37 +1,35 @@
-from dataclasses import dataclass, asdict
-from typing import Optional, Dict, Any
+from dataclasses import asdict, dataclass
+from typing import Any
+
 
 @dataclass
 class LLMConfig:
     """Configuration for LLM instantiation"""
-    
+
     # Core LLM parameters
     model_name: str
     provider: str
     temperature: float
-    
+
     # OpenAI Responses API specific
     use_responses_api: bool = False
-    vector_store_ids: list = None
-    reasoning: Dict[str, str] = None
+    reasoning: dict[str, str] = None
     output_version: str = "v1"
-    
+
     # Optional general parameters
-    max_tokens: Optional[int] = None
-    top_p: Optional[float] = None
-    frequency_penalty: Optional[float] = None
-    
+    max_tokens: int | None = None
+    top_p: float | None = None
+    frequency_penalty: float | None = None
+
     def __post_init__(self):
         """Initialize defaults for mutable fields"""
-        if self.vector_store_ids is None:
-            self.vector_store_ids = []
         if self.reasoning is None:
             self.reasoning = {"effort": "low"}
-    
-    def to_factory_kwargs(self) -> Dict[str, Any]:
+
+    def to_factory_kwargs(self) -> dict[str, Any]:
         """Return the serialized chat model settings."""
         return asdict(self)
-    
+
     def __repr__(self) -> str:
         """Pretty print for debugging"""
         return (

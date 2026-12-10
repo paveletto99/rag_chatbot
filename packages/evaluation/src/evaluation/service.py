@@ -1,11 +1,12 @@
 import asyncio
-from typing import List
 import warnings
-from ragas import evaluate, EvaluationDataset, experiment
-from ragas.llms import LangchainLLMWrapper
+from typing import List
+
+from ragas import EvaluationDataset, evaluate, experiment
 from ragas.embeddings import LangchainEmbeddingsWrapper
+from ragas.llms import LangchainLLMWrapper
+from ragas.metrics.base import MetricWithEmbeddings, MetricWithLLM
 from ragas.run_config import RunConfig
-from ragas.metrics.base import MetricWithLLM, MetricWithEmbeddings
 
 
 class EvalService:
@@ -17,7 +18,7 @@ class EvalService:
         run_config: RunConfig = None,
     ):
         self.evaluator_llm = LangchainLLMWrapper(llm)
-        self.evaluator_emb = LangchainEmbeddingsWrapper(embeddings)
+        self.evaluator_emb = LangchainEmbeddingsWrapper(embeddings) if embeddings is not None else None
         self.metrics = metrics
         self.run_config = run_config or RunConfig(max_workers=4, timeout=120)
 
@@ -29,6 +30,8 @@ class EvalService:
             if isinstance(metric, MetricWithLLM):
                 metric.llm = self.evaluator_llm
             if isinstance(metric, MetricWithEmbeddings):
+                if self.evaluator_emb is None:
+                    raise ValueError("Embedding-based evaluation metrics require an embeddings model")
                 metric.embeddings = self.evaluator_emb
             metric.init(self.run_config)
 

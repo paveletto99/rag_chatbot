@@ -27,7 +27,6 @@ WORKDIR /rag-chatbot/
 
 # Copy pyproject.toml first for better caching
 COPY --chown=appuser:appgroup pyproject.toml .
-COPY --chown=appuser:appgroup packages/core/pyproject.toml packages/core/pyproject.toml
 COPY --chown=appuser:appgroup packages/chatbot_orchestrator/pyproject.toml packages/chatbot_orchestrator/pyproject.toml
 COPY --chown=appuser:appgroup packages/api/pyproject.toml packages/api/pyproject.toml
 
@@ -35,7 +34,6 @@ COPY --chown=appuser:appgroup packages/api/pyproject.toml packages/api/pyproject
 RUN uv sync --all-packages
 
 # Copy files to image
-COPY --chown=appuser:appgroup packages/core packages/core
 COPY --chown=appuser:appgroup packages/chatbot_orchestrator packages/chatbot_orchestrator
 COPY --chown=appuser:appgroup packages/api packages/api
 
@@ -43,7 +41,7 @@ COPY --chown=appuser:appgroup packages/api packages/api
 EXPOSE 8000
 
 # Exporting the paths to the modules for gunicorn
-ENV PYTHONPATH="/rag-chatbot/packages/api/src:/rag-chatbot/packages/chatbot_orchestrator/src:/rag-chatbot/packages/core/src"
+ENV PYTHONPATH="/rag-chatbot/packages/api/src:/rag-chatbot/packages/chatbot_orchestrator/src"
 
 # Default command
 CMD [ "uv", "run", "--package", "api", "--no-sync", "python", "-m", "gunicorn", "api.main:app", "--bind", "0.0.0.0:8000", "--workers", "1", "--worker-class", "uvicorn_worker.UvicornWorker", "--timeout", "180", "--graceful-timeout", "30", "--keep-alive", "5", "--access-logfile", "-", "--error-logfile", "-" ]

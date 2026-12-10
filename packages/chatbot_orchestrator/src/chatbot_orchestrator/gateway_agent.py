@@ -1,4 +1,5 @@
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
+from uuid import uuid4
 
 from langchain.agents import create_agent
 from langchain_core.documents import Document
@@ -6,8 +7,9 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.tools import tool
+from langgraph.checkpoint.memory import InMemorySaver
 
-from .nodes.retrieval import DocumentRetriever
+DocumentRetriever = Callable[[str], Awaitable[list[Document]]]
 
 
 class OfflineRetrievalModel(BaseChatModel):
@@ -31,7 +33,7 @@ class OfflineRetrievalModel(BaseChatModel):
                 content="",
                 tool_calls=[
                     {
-                        "id": "offline-retrieval-1",
+                        "id": f"offline-retrieval-{uuid4()}",
                         "name": "retrieve_documents",
                         "args": {"query": last_message.text},
                     }
@@ -40,31 +42,37 @@ class OfflineRetrievalModel(BaseChatModel):
         return ChatResult(generations=[ChatGeneration(message=reply)])
 
 
-async def run_gateway_agent(
-    prompt: str,
-    model: BaseChatModel,
-    system_prompt: str,
-    retriever: DocumentRetriever | None = None,
-) -> str:
-    """Run one stateless LangGraph turn and return the final assistant text."""
+class GatewayAgent:
+    """Keep one compiled agent and isolate conversation memory by thread ID."""
 
-    tools = []
-    if retriever is not None:
+    def __init__(
+        self,
+        model: BaseChatModel,
+        system_prompt: str,
+        retriever: DocumentRetriever | None = None,
+    ):
+        tools = []
+        if retriever is not None:
 
-        @tool
-        async def retrieve_documents(query: str) -> str:
-            """Retrieve source excerpts for the question."""
-            documents: list[Document] = await retriever(query)
-            excerpts = [
-                f"[{document.metadata['source']}] {document.page_content}"
-                for document in documents
-            ]
-            return "\n".join(excerpts) or "No fixture documents found."
+            @tool
+            async def retrieve_documents(query: str) -> str:
+                """Retrieve source excerpts for the question."""
+                documents = await retriever(query)
+                excerpts = [
+                    f"[{document.metadata['source']}] {document.page_content}"
+                    for document in documents
+                ]
+                return "\n".join(excerpts) or "No fixture documents found."
 
-        tools.append(retrieve_documents)
-    agent = create_agent(model, tools, system_prompt=system_prompt)
-    result = await agent.ainvoke(
-        {"messages": [{"role": "user", "content": prompt}]},
-        config={"recursion_limit": 8},
-    )
-    return result["messages"][-1].text
+            tools.append(retrieve_documents)
+        self._agent = create_agent(
+            model, tools, system_prompt=system_prompt, checkpointer=InMemorySaver()
+        )
+
+    async def answer(self, prompt: str, thread_id: str) -> str:
+        """Append a user message to a thread and return the assistant's reply."""
+        result = await self._agent.ainvoke(
+            {"messages": [{"role": "user", "content": prompt}]},
+            config={"configurable": {"thread_id": thread_id}, "recursion_limit": 8},
+        )
+        return result["messages"][-1].text

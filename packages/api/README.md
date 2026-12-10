@@ -151,14 +151,13 @@ This package reads configuration from environment variables via Pydantic setting
 
 Configuration is split between:
 
-- shared/core settings from `packages/core`
+- chatbot and model settings from `packages/chatbot_orchestrator`
 - API-specific settings from `packages/api`
 
 Typical configuration includes:
 
 - telemetry enablement
 - model provider configuration
-- vector database settings
 - persistence backend settings
 
 In development, tests and local runs may use `.env.dev`.
@@ -256,9 +255,7 @@ This avoids initializing or calling real LLM infrastructure during endpoint test
 
 ## Related Packages
 
-- `packages/core`: shared configuration, embeddings, and vector DB setup
 - `packages/chatbot_orchestrator`: chatbot logic and LangGraph orchestration
-- `packages/document_loader`: ingestion pipeline for populating the vector store
 
 ## Status
 

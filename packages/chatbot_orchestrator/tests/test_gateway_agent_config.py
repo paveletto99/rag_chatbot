@@ -9,9 +9,9 @@ from chatbot_orchestrator.gateway_agent_config import (
 def test_chatbot_toml_keeps_environment_overrides(tmp_path, monkeypatch):
     settings_path = tmp_path / "chatbot.toml"
     settings_path.write_text(
-        '[chatbot]\ngraph_name = "BasicRagGraph"\nmodel_name = "fixture"\n'
+        '[chatbot]\nmodel_name = "fixture"\n'
         'provider_name = "offline"\nmodel_temperature = 0.1\n'
-        'saver_backend = "memory"\nstorer_backend = "memory"\nuniversity = "fixture"\n',
+        'saver_backend = "memory"\nstorer_backend = "memory"\n',
         encoding="utf-8",
     )
     for key in ChatbotSettings.model_fields:
@@ -21,7 +21,7 @@ def test_chatbot_toml_keeps_environment_overrides(tmp_path, monkeypatch):
 
     settings = ChatbotSettings()
 
-    assert settings.GRAPH_NAME == "BasicRagGraph"
+    assert "UNIVERSITY" not in ChatbotSettings.model_fields
     assert settings.MODEL_NAME == "override"
     assert settings.MODEL_TEMPERATURE == 0.1
 
@@ -46,7 +46,9 @@ def test_worker_loads_azure_deployment(tmp_path, model):
     settings = GatewayHarnessSettings.from_toml(settings_path)
     assert isinstance(settings.harness, AzureGatewayAgentSettings)
     assert settings.harness.model == model
-    assert settings.harness.base_url == "https://fixture.services.ai.azure.com/openai/v1/"
+    assert (
+        settings.harness.base_url == "https://fixture.services.ai.azure.com/openai/v1/"
+    )
 
 
 @pytest.mark.parametrize(
@@ -60,8 +62,7 @@ def test_worker_loads_azure_deployment(tmp_path, model):
 def test_worker_rejects_untrusted_azure_endpoints(tmp_path, endpoint):
     settings_path = tmp_path / "gateway.azure.toml"
     settings_path.write_text(
-        '[harness]\nprovider = "azure"\nmodel = "auto"\n'
-        f'base_url = "{endpoint}"\n',
+        f'[harness]\nprovider = "azure"\nmodel = "auto"\nbase_url = "{endpoint}"\n',
         encoding="utf-8",
     )
 

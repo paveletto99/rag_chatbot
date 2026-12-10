@@ -1,5 +1,3 @@
-from .registry import get_graph_builder
+from .base import BaseGraphBuilder
 
-all = [
-    "get_graph_builder"
-]
+__all__ = ["BaseGraphBuilder"]

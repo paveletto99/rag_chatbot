@@ -4,7 +4,6 @@ version = "0.1.0"
 description = "Evaluation package designed to evaluate the chatbot responses automatically"
 authors = [{ name = "Valerio Conti", email = "conti.valerio@proton.me" }]
 dependencies = [
-    "core",
     "chatbot_orchestrator",
     "ragas>=0.4.3",
     "openai>=1.0.0",
@@ -25,5 +24,4 @@ build-backend = "hatchling.build"
 packages = ["src/evaluation"]
 
 [tool.uv.sources]
-core = { workspace = true }
 chatbot_orchestrator = { workspace = true }

@@ -1,15 +1,13 @@
 import asyncio
 import json
-import os
-from langchain.chat_models import init_chat_model
-from core import get_embeddings_model, get_vector_store
-from chatbot_orchestrator import ChatService
-from chatbot_orchestrator.graphs.registry import get_graph_builder
-from evaluation.dataset_builder import build_evaluation_dataset
-from evaluation.service import EvalService
-from evaluation.metrics import EMPTY_METRICS  # or REFERENCE_FREE_METRICS
-from evaluation.config  import eval_settings, core_settings, datasets_dir
 
+from chatbot_orchestrator import ChatService
+from langchain.chat_models import init_chat_model
+
+from evaluation.config import datasets_dir, eval_settings
+from evaluation.dataset_builder import build_evaluation_dataset
+from evaluation.metrics import EMPTY_METRICS  # or REFERENCE_FREE_METRICS
+from evaluation.service import EvalService
 
 chatbot_llm = init_chat_model(
     model=eval_settings.MODEL_NAME,
@@ -21,9 +19,6 @@ evaluator_llm = init_chat_model(
     model_provider=eval_settings.PROVIDER_NAME,
     temperature=eval_settings.MODEL_TEMPERATURE,
     )
-embeddings = get_embeddings_model(core_settings)
-vectordb  = get_vector_store(core_settings)
-retriever = vectordb.as_retriever(search_kwargs={"k": 4}) if vectordb else None
 
 
 async def main():
@@ -38,11 +33,7 @@ async def main():
         
 
     # 2. Build & compile ChatService ----------------------------------------
-    chat_service = ChatService(
-        graph_builder=get_graph_builder(eval_settings.GRAPH_NAME),
-        llm=chatbot_llm,
-        retriever=vectordb,
-    )
+    chat_service = ChatService(llm=chatbot_llm)
     await chat_service.compile()
     print("✅ ChatService compiled.")
 
@@ -51,14 +42,14 @@ async def main():
     dataset = await build_evaluation_dataset(
         chat_service=chat_service,
         test_queries=test_queries,
-        retriever=retriever,
+        retriever=None,
     )
     print(f"✅ Dataset built: {len(dataset.samples)} samples.\n")
 
     # 4. Run ragas evaluation -----------------------------------------------
     eval_service = EvalService(
         llm=evaluator_llm,
-        embeddings=embeddings,
+        embeddings=None,
         metrics=EMPTY_METRICS,
     )
 

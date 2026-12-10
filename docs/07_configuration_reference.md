@@ -6,17 +6,17 @@ The gateway worker reads `[harness]` and `[[retrieval.documents]]` from [gateway
 
 [gateway.gemini.toml](../packages/chatbot_orchestrator/gateway.gemini.toml) selects Gemini 3 Flash for plain text questions. Put the API key on one line in `~/.config/rag-chatbot/gemini-api-key` with file mode `0600`. The desktop's `--gemini` launcher supplies the key file to the gateway. Keep the key outside TOML and the repository.
 
-The existing chatbot API can read an optional `[chatbot]` table from the file pointed to by `CHATBOT_CONFIG_FILE`. Existing `CHATBOT_*` environment variables override the file. The API still gets its database settings and credentials from its existing service configuration.
+The gateway keeps one compiled agent in its Python worker and isolates conversation history by thread. Restart the gateway to reload the harness configuration or model credentials.
+
+The chatbot API can read an optional `[chatbot]` table from the file pointed to by `CHATBOT_CONFIG_FILE`. Existing `CHATBOT_*` environment variables override the file. The API still gets its database settings and credentials from its existing service configuration.
 
 ```toml
 [chatbot]
-graph_name = "BasicRagGraph"
 model_name = "my-tool-capable-model"
 provider_name = "openai"
 model_temperature = 0.0
 saver_backend = "memory"
 storer_backend = "memory"
-university = "Example University"
 ```
 
 ## Existing service environment files
@@ -38,38 +38,19 @@ Then edit `.env` and configure the values for your setup.
 ## API configuration
 
 ```dotenv
-CORE_VECTOR_DB_BACKEND="chroma_local"
-CORE_VECTOR_DB_DIR="./chroma_db_data"
-CORE_VECTOR_DB_URL=
-CORE_VECTOR_DB_API_KEY=
-CORE_VECTOR_DB_COLLECTION="hits_documents"
-CORE_EMBEDDING_MODEL_NAME="dbmdz/bert-base-italian-xxl-cased"
-CORE_EMBEDDING_MODEL_PROVIDER="openai"
-CORE_EMBEDDING_DIMENSIONS=1536
-CORE_CACHE_FOLDER="./model_cache"
 
-DOC_CHUNK_SIZE=1100
-DOC_CHUNK_OVERLAP=100
-DOC_BATCH_SIZE=32
-DOC_MAX_PAGES_RECURSION=5
-DOC_URL_PATH="data/urls.txt"
-DOC_PDF_PATH="data/pdf_docs"
-DOC_ALLOWED_FILE_EXTENSIONS='["pdf"]'
 
-CHATBOT_GRAPH_NAME="NudgingItalian"
 CHATBOT_MODEL_NAME="llama3.1:8b"
 CHATBOT_PROVIDER_NAME="ollama"
 CHATBOT_MODEL_TEMPERATURE=0.8
 
 CHATBOT_USE_RESPONSES_API=False
 CHATBOT_OPENAI_OUTPUT_VERSION=""
-CHATBOT_OPENAI_RESPONSES_VS_ID=""
 CHATBOT_OPENAI_REASONING_EFFORT=''
 
 CHATBOT_SAVER_BACKEND="memory"
 CHATBOT_STORER_BACKEND="memory"
 
-CHATBOT_UNIVERSITY="University of Camerino UNICAM"
 
 API_AUTH_ENABLED=False
 API_SECRET_KEY=""
@@ -102,11 +83,8 @@ OTEL_EXPORTER_OTLP_INSECURE=true
 
 ### Parameter groups
 
-- **Vector database and embeddings:** `CORE_VECTOR_DB_*`, `CORE_EMBEDDING_*`, and `CORE_CACHE_FOLDER` configure vector storage, the embedding model, and its cache.
-- **Document processing:** `DOC_*` settings control document chunking, batch processing, recursive page loading, source paths, and allowed file extensions.
-- **Chatbot and model:** `CHATBOT_GRAPH_NAME`, `CHATBOT_MODEL_NAME`, `CHATBOT_PROVIDER_NAME`, and `CHATBOT_MODEL_TEMPERATURE` configure the chatbot and its language model. The `CHATBOT_OPENAI_*` settings apply to the OpenAI Responses API configuration.
+- **Chatbot and model:** `CHATBOT_MODEL_NAME`, `CHATBOT_PROVIDER_NAME`, and `CHATBOT_MODEL_TEMPERATURE` configure the chatbot and its language model. The `CHATBOT_OPENAI_*` settings apply to the OpenAI Responses API configuration.
 - **Conversation state:** `CHATBOT_SAVER_BACKEND` and `CHATBOT_STORER_BACKEND` select the backends used for saving and storing data.
-- **University:** `CHATBOT_UNIVERSITY` identifies the institution associated with the chatbot.
 - **API:** `API_*` settings configure authentication, API documentation, telemetry, and database access.
 - **Credentials and telemetry export:** `*_API_KEY` settings hold provider credentials; `OTEL_EXPORTER_OTLP_INSECURE` configures the OpenTelemetry exporter.
 
@@ -114,20 +92,8 @@ OTEL_EXPORTER_OTLP_INSECURE=true
 
 Confirm the valid options in the application configuration or code, then fill in the choices for these parameters:
 
-- `CORE_VECTOR_DB_BACKEND`, the VectorDB engine for the retrieval.
-    - `none` (usually used with OpenAI responses API)
-    - `chroma_local` -> local implementation of ChromaDB with data saved in the repository.
-    - `chroma_server` -> server implementation of ChromaDB (either self-hosted or on a remote host).
-    - `supabase`
-- `CORE_EMBEDDING_MODEL_NAME`
-    - This depends on the prodiver, but generally you can find the correct name on its website.
-- `CORE_EMBEDDING_MODEL_PROVIDER`
-    - `huggingface`
-    - `openai`
-- `CHATBOT_GRAPH_NAME`
-    - See the [chatbot architecture](./03_chatbot_architecture.md) file to discover all the possibilities. (If you suspect that the documentation is obsolete, all the graphs are registered [here](../packages/chatbot_orchestrator/src/chatbot_orchestrator/graphs/registry.py))
 - `CHATBOT_MODEL_NAME`
-    - This depends on the provider, but the same rules of `CORE_EMBEDDING_MODEL_NAME` apply.
+    - Use the model or deployment name expected by the provider.
     - When using *ollama* as the provider use the names returned by the command `ollama list`.
 - `CHATBOT_PROVIDER_NAME`
     - Please, refer to the `model_provider` parameter in the official [langchain reference](https://reference.langchain.com/python/langchain/chat_models/base/init_chat_model), this will get injected inside.

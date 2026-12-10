@@ -14,21 +14,11 @@ LangGraph was adopted as the main component of the orchestration module because 
 
 This also supports **staged processing**, which was part of the original design. Instead of placing the entire workflow in one large function, individual stages can be represented and managed separately. Using LangGraph provided an existing framework for this structure, rather than requiring the project to build its own orchestration system.
 
-## 🗺️ Orchestration diagram
+## Chat entry points
 
-![Orchestration components](./assets/HITS-orchestration-dependence.png)
+The HTTP API uses the base graph and a placeholder system prompt. It sends the thread's messages to the configured LangChain model.
 
-The diagram should show the concepts and processing stages used by the current implementation. Keep it aligned with the actual graph definitions in the code, especially if the workflow changes.
-
-## 📋 Current graphs
-
-The configuration provided so far identifies the following graph:
-- `BasicRagGraph`
-- `HITS`
-- `NudgingItalian`
-- `AndreaGraph`
-
-Keep this list synchronized with the graph implementations registered in the project. If more graphs are added, document their names and purpose here.
+The gateway starts one Python worker and keeps its compiled agent alive for sequential turns. The worker uses an in-memory checkpointer. It isolates history by tenant, agent and conversation. Gateway restart or active-turn cancellation clears that worker's history. Production document retrieval belongs to an external MCP service.
 
 ## 📡 Telemetry
 

@@ -6,7 +6,6 @@ authors = [{ name = "Valerio Conti", email = "conti.valerio@proton.me" }]
 dependencies = [
     "fastapi",
     "uvicorn>=0.40.0",
-    "core",
     "chatbot_orchestrator",
     "arize-phoenix>=13.15.0",
     "openinference-instrumentation-langchain>=0.1.61",
@@ -36,5 +35,4 @@ dev = [
 packages = ["src/api"]
 
 [tool.uv.sources]
-core = { workspace = true }
 chatbot_orchestrator = { workspace = true }

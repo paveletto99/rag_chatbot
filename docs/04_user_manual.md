@@ -27,11 +27,7 @@ Create the configuration files required by the services. Use the [Configuration 
 
 **NOTE**: If you want to use ollama as your LLM provider, please remember to launch the `ollama serve` command in a terminal window.
 
-### 2. Create the knowledge base
-
-Prepare the chatbot’s knowledge base by following the steps in the [Ingestion Pipeline documentation](docs/03_ingestion_pipeline.md). Complete ingestion before starting the chatbot so the vector database contains the documents it needs to answer queries.
-
-### 3. Start the development environment
+### 2. Start the development environment
 
 From the repository root, start the development Docker Compose stack:
 

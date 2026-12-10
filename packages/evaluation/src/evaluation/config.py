@@ -1,6 +1,6 @@
 from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from core import CoreSettings
 
 root = Path(__file__).resolve().parent  # src/evaluation
 datasets_dir = root / "evals" / "datasets"
@@ -11,7 +11,6 @@ class EvalSettings(BaseSettings):
         extra="ignore",
     )
 
-    GRAPH_NAME: str
     MODEL_NAME: str
     PROVIDER_NAME: str
     MODEL_TEMPERATURE: float
@@ -32,4 +31,3 @@ class EvalSettings(BaseSettings):
 
 
 eval_settings = EvalSettings()
-core_settings = CoreSettings()

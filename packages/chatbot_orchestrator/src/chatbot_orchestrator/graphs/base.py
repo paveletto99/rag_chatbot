@@ -1,43 +1,23 @@
-"""
-Every graph builder follows this protocol so the service
-can treat them uniformly.
-"""
-from __future__ import annotations
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import SystemMessage
+from langgraph.graph import END, START, MessagesState, StateGraph
 
-from abc import ABC, abstractmethod
-
-from langchain.chat_models import BaseChatModel
-from chatbot_orchestrator.nodes.retrieval import DocumentRetriever
-from langgraph.graph import StateGraph
+from ..prompts.mock import MOCK_SYSTEM_PROMPT
 
 
-class GraphBuilder(ABC):
-    """
-    Graph builders base class.
-    
-    Implementations return an UNCOMPILED StateGraph.
-    Compilation (with checkpointer + store) is the service's job.
-    """
-    def __init__(
-        self,
-        retriever: DocumentRetriever | None = None,
-        llm: BaseChatModel | None = None,
-    ):
-        self._retriever = retriever
+class BaseGraphBuilder:
+    """Build the single chat graph with a placeholder system prompt."""
+
+    def __init__(self, llm: BaseChatModel):
         self._llm = llm
 
-    @property
-    def name(self) -> str:
-        """Human-readable name for telemetry / logging."""
-        pass
-
-    @abstractmethod
     def build(self) -> StateGraph:
-        """
-        Return an uncompiled StateGraph.
-        
-        Why uncompiled?
-        → The service layer injects checkpointer & store at compile time.
-        → This keeps graphs pure and testable without infrastructure.
-        """
-        pass
+        async def answer(state: MessagesState):
+            messages = [SystemMessage(content=MOCK_SYSTEM_PROMPT), *state["messages"]]
+            return {"messages": [await self._llm.ainvoke(messages)]}
+
+        graph = StateGraph(MessagesState)
+        graph.add_node("answer", answer)
+        graph.add_edge(START, "answer")
+        graph.add_edge("answer", END)
+        return graph

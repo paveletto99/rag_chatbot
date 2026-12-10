@@ -11,7 +11,6 @@ from datetime import datetime
 from pathlib import Path
 
 import requests
-from evaluation.config import eval_settings, core_settings, datasets_dir
 
 
 def send_request_to_api(question, api_url, results_dict, index):

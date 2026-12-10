@@ -5,7 +5,7 @@ from pathlib import Path
 import httpx
 import pytest
 from chatbot_orchestrator.gateway_agent_config import GatewayHarnessSettings
-from chatbot_orchestrator.gateway_worker import _run_gemini_turn
+from chatbot_orchestrator.gateway_worker import _build_gateway_agent
 from google.genai import _api_client
 from pydantic import SecretStr
 
@@ -47,7 +47,9 @@ async def test_gateway_agent_sends_one_plain_text_request_to_gemini(monkeypatch)
     monkeypatch.setattr(httpx.AsyncClient, "send", reply_to_gemini_request)
 
     assert (
-        await _run_gemini_turn(prompt, settings, SecretStr("synthetic-test-key"))
+        await _build_gateway_agent(settings, SecretStr("synthetic-test-key")).answer(
+            prompt, "test"
+        )
         == answer
     )
     assert len(requests) == 1
